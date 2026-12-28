@@ -30,6 +30,7 @@ public sealed class Installer(Paths paths, Settings settings, IProgress<StepProg
         await UpdateModsAsync(force: true, ct);
         InstallPlugin();
         PrepareServerFiles();
+        await UpdateMapDataAsync(ct);
         CreateDesktopShortcut();
         settings.Save();
         log("Install complete.");
@@ -53,7 +54,11 @@ public sealed class Installer(Paths paths, Settings settings, IProgress<StepProg
         }
         InstallPlugin();
         PrepareServerFiles();
+        await UpdateMapDataAsync(ct);
     }
+
+    /// <summary>The map data, made from the server's map files where a map is new or was changed by a CS2 update.</summary>
+    public Task UpdateMapDataAsync(CancellationToken ct) => new MapDataUpdater(paths, progress, log).UpdateAsync(Maps, ct);
 
     private void CheckDiskSpace()
     {
@@ -97,7 +102,7 @@ public sealed class Installer(Paths paths, Settings settings, IProgress<StepProg
     }
 
     /// <summary>
-    /// Copy the bundled plugin (dll + map data) into the server. Saved lineups in data/ are kept. A file already on the
+    /// Copy the bundled plugin into the server. Saved lineups in data/ are kept, and mapdata/ is made here (MapDataUpdater). A file already on the
     /// server that is as new or newer than the bundled one stays: a launcher from an older build must not put an old
     /// plugin back over a newer one (copies keep the bundled file's time, so an unchanged file counts as the same age).
     /// </summary>
@@ -114,7 +119,7 @@ public sealed class Installer(Paths paths, Settings settings, IProgress<StepProg
         foreach (var file in Directory.EnumerateFiles(src, "*", SearchOption.AllDirectories))
         {
             var rel = Path.GetRelativePath(src, file);
-            if (rel.StartsWith("data" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
+            if (rel.Split(Path.DirectorySeparatorChar)[0].ToLowerInvariant() is "data" or "mapdata") continue;
             var dest = Path.Combine(paths.PluginDir, rel);
             if (File.Exists(dest))
             {

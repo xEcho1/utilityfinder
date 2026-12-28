@@ -19,6 +19,9 @@ The design is in [DESIGN.md](DESIGN.md).
    - Metamod:Source (AlliedModders);
    - CounterStrikeSharp (GitHub).
 
+   Then it prepares the map data from the server's own map files (about a minute, once). After a CS2 update that
+   changes a map, the next **Play** does this again for that map, in about 10 seconds.
+
    It sets everything up in its own folder. Your normal CS2 install is never touched.
 3. Pick the starting map and click **▶ Play**. The server starts in the background and CS2
    opens and connects to it. The map in the launcher is only where the server starts: switch
@@ -75,7 +78,8 @@ unmodified. Don't copy Metamod into your own CS2 folder.
 | `src/UtilityFinder.Launcher` | WPF launcher (install, update, Play). `UtilityFinder.exe --shot out.png [--demo]` renders the window to a PNG for UI checks |
 | `src/UtilityFinder.Plugin` | CounterStrikeSharp plugin |
 | `tests/UtilityFinder.Checks` | self-checks for the parts that don't need CS2 |
-| `tools/export_mapdata.py` | exports collision + nav data from awpy 3.x into `mapdata/` |
+| `tools/UtilityFinder.MapTool` | makes the map data from the game's map files; the launcher uses the same code |
+| `tools/export_mapdata.py` | the older way, from awpy data; kept for comparing |
 | `tools/make_los_reference.py` | awpy sightline samples the self-checks compare against |
 | `icons_web` | the throw pictures; friends on the internet load them from here on GitHub |
 | `build.ps1` | runs the checks and builds `dist/UtilityFinder.zip` |
@@ -87,18 +91,12 @@ dotnet run --project tests/UtilityFinder.Checks
 ./build.ps1
 ```
 
-**Map data** (collision triangles + nav mesh, for spawn timing, sightlines, floors and wall
-anchoring) belongs in `mapdata/`. It is taken from the game's own files, so it is not in this repository:
-`mapdata/SOURCE.txt` has the commands. The checks and the search need it. The nav meshes come from awpy-data release 2000952.
-The C# raycaster agrees with awpy on 400/400 sightline samples per checked map. To refresh it
-after map updates:
+**Map data** (walls, textures, place names, walking routes) isn't in this repository, because it is taken from the
+game's own files. The launcher makes it from the server's map files, and again for each map a CS2 update has changed.
+The checks need a copy in `mapdata/`, from a CS2 install or the UtilityFinder server:
 
 ```
-py -3.12 -m venv tools/.venv3
-tools/.venv3/Scripts/python -m pip install awpy
-tools/.venv3/Scripts/awpy get
-tools/.venv3/Scripts/python tools/export_mapdata.py de_mirage de_inferno ...
-tools/.venv3/Scripts/python tools/make_los_reference.py de_mirage de_inferno
+dotnet run --project tools/UtilityFinder.MapTool -c Release -- all <game>/csgo mapdata
 ```
 
 ## Status

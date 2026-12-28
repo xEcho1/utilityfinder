@@ -17,4 +17,15 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   </PropertyGroup>
 
+  <!-- the exporters of the map tool: the launcher makes the map data on the user's PC -->
+  <ItemGroup>
+    <Compile Include="../../tools/UtilityFinder.MapTool/MapExport.cs" Link="MapData/MapExport.cs" />
+    <Compile Include="../../tools/UtilityFinder.MapTool/PhysicsExport.cs" Link="MapData/PhysicsExport.cs" />
+    <Compile Include="../../tools/UtilityFinder.MapTool/NavExport.cs" Link="MapData/NavExport.cs" />
+    <Compile Include="../../tools/UtilityFinder.MapTool/PlaceExport.cs" Link="MapData/PlaceExport.cs" />
+    <Compile Include="../../tools/UtilityFinder.MapTool/LookExport.cs" Link="MapData/LookExport.cs" />
+    <Compile Include="../../tools/UtilityFinder.MapTool/Ropes.cs" Link="MapData/Ropes.cs" />
+    <PackageReference Include="ValveResourceFormat" Version="20.1.7467" />
+  </ItemGroup>
+
 </Project>

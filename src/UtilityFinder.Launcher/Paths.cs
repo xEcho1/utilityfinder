@@ -21,6 +21,7 @@ public sealed class Paths(string root)
     public string CssDir => Path.Combine(AddonsDir, "counterstrikesharp");
     public string PluginDir => Path.Combine(CssDir, "plugins", "UtilityFinder");
     public string PluginDataDir => Path.Combine(PluginDir, "data");
+    public string MapDataDir => Path.Combine(PluginDir, "mapdata");
     public string AnnotationsDir => Path.Combine(CsgoDir, "annotations", "local");
     public string DownloadsDir => Path.Combine(Root, "downloads");
 

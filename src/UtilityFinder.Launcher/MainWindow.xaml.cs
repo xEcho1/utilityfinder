@@ -269,6 +269,7 @@ public partial class MainWindow : Window
             await inst.UpdateModsAsync(force: true, ct);
             inst.InstallPlugin();
             inst.PrepareServerFiles();
+            await inst.UpdateMapDataAsync(ct);
             Log("Everything is up to date.");
         });
     }

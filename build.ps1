@@ -1,7 +1,7 @@
 # Builds a release folder:  dist\UtilityFinder\
 #   UtilityFinder.exe                       launcher (self-contained, single file)
 #   plugin\UtilityFinder\UtilityFinder.dll     CounterStrikeSharp plugin
-#   plugin\UtilityFinder\mapdata\...        map data (from tools\export_mapdata.py), if present
+#   (no map data: the launcher makes it on the user's PC from the server's map files)
 # and zips it to dist\UtilityFinder.zip.
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -24,13 +24,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Plugin build failed.' }
 Get-ChildItem $pluginOut -Filter 'CounterStrikeSharp.API.*' | Remove-Item -Force
 Get-ChildItem $pluginOut -Filter '*.pdb' | Remove-Item -Force
 Get-ChildItem $dist -Filter '*.pdb' | Remove-Item -Force
-
-$mapdata = Join-Path $root 'mapdata'
-if (Test-Path $mapdata) {
-    Copy-Item -Recurse $mapdata (Join-Path $pluginOut 'mapdata')
-} else {
-    Write-Warning 'No map data (mapdata folder). Spawn timing, sightlines and wall anchoring will be unavailable. See tools\export_mapdata.py.'
-}
 
 $zip = Join-Path $root 'dist\UtilityFinder.zip'
 if (Test-Path $zip) { Remove-Item $zip }

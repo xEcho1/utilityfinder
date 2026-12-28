@@ -44,7 +44,7 @@ CS2 dedicated server (local, sv_cheats 1)
              ├─ Timing        nav-mesh pathing from spawns, LOS checks
              ├─ Ranker        filters by timing, scores precision + complexity
              └─ Exporter      writes Valve annotation files and setpos/setang
-mapdata/<map>/  (one-off export with awpy, Python)
+mapdata/<map>.*  (made by the launcher from the server's map files)
    nav.json     nav areas + connections
    tri.bin      collision triangles, used for LOS raycasts in C#
    spawns.json  info_player_terrorist / _counterterrorist
@@ -1264,9 +1264,13 @@ self-contained `.exe`, so no .NET install is needed. It has a simple window:
    AlliedModders.
 5. **CounterStrikeSharp:** the *with-runtime* release from GitHub, which includes
    .NET, so the user installs nothing.
-6. **UtilityFinder plugin, plus prebuilt map data** (nav, collision, spawns) for the
-   competitive map pool. The user never needs Python or awpy; map data comes
-   with plugin releases.
+6. **UtilityFinder plugin**, and the **map data** for the ten maps (`MapDataUpdater.cs`, since 2026-12-28; before, it came
+   with the zip and got old). The launcher makes it from the server's own `maps/<map>.vpk` and `pak01`, with the exporters of
+   `tools/UtilityFinder.MapTool`: 64 s for all ten, about 10 s for one. Each Play compares a hash of the package's table of
+   contents (it has every file's checksum) with `<map>.source` and makes only changed maps anew. A map that can't be read
+   keeps the data it had. The work runs in a second start of the launcher (`--mapdata`, two at once, up to 1 GB each).
+   Raise `MapExport.Version` when an exporter changes, so everybody's data is made anew. A change only in `pak01` (shared
+   textures) isn't noticed.
 7. **Patch `gameinfo.gi`** in the **server** folder only, to load Metamod.
 8. **Write the configs:**
    - `server.cfg` with `sv_lan 1`, `sv_cheats 1`, practice settings, no bots,
@@ -1403,8 +1407,8 @@ Built:
     from `particles.dll` (`C_OP_RopeSpringConstraint`), the single pass per step is fitted: the code says up to 3.
     Measured in a user's screenshot (`fastsim shotfit`: finds the camera by matching the picture with the drawn map,
     1,951 patches, median error under 0.1 px): 78.5 and 88.5 u over 994 and 1,074 u; computed 78.6 and 88.6.
-  Re-run the tool after a CS2 update changes a map. Nav graphs are still from awpy-data
-  2000952 (`export_mapdata.py`); the old awpy meshes are kept in `mapdata_awpy`.
+  Nav graphs come from the map's own `.nav` too (`NavExport.cs`): same areas, middles and links as awpy's on the seven maps
+  that hadn't changed since. The old awpy meshes are kept in `mapdata_awpy`.
 
 Not done yet:
 - Linux launcher.
