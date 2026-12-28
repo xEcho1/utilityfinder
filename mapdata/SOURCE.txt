@@ -1,0 +1,12 @@
+﻿Collision (*.tri, *.player.tri, *.sight.tri): exported by tools/UtilityFinder.MapTool from the game's own map files
+(maps/<map>.vpk, world_physics), with ValveResourceFormat. Re-run after a CS2 update that changes a map:
+  dotnet run --project tools/UtilityFinder.MapTool -- export <game>/csgo/maps/<map>.vpk mapdata
+  <map>.tri         what thrown grenades hit (world, grenade clips, glass; no player clips, no foliage/detail grenades pass, no sky)
+  <map>.player.tri  what players hit (world and player clips; no grenade clips, no sky)
+  <map>.sight.tri   what you see (no clips, no sky)
+Textures (*.look): visible surfaces with their colour textures, same tool, from the same map files and the game's pak01:
+  dotnet run --project tools/UtilityFinder.MapTool -- look <game>/csgo/maps/<map>.vpk <game>/csgo/pak01_dir.vpk mapdata
+Place names (*.places.json): the names under the radar, same tool, from the same files:
+  dotnet run --project tools/UtilityFinder.MapTool -- places <game>/csgo/maps/<map>.vpk <game>/csgo/pak01_dir.vpk mapdata
+Nav graphs (*.nav.json): tools/export_mapdata.py from awpy-data release 2000952 (github.com/pnxenopoulos/awpy-data).
+The old awpy collision meshes are kept in mapdata_awpy for comparison.

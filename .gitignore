@@ -1,0 +1,15 @@
+bin/
+obj/
+dist/
+*.user
+.vs/
+tools/.venv3/
+
+# made from the game's own files, see mapdata/SOURCE.txt
+mapdata/*
+!mapdata/SOURCE.txt
+mapdata_awpy/
+
+# saved web pages
+/*.html
+/*_files/

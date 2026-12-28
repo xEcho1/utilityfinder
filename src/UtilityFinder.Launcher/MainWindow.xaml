@@ -1,0 +1,155 @@
+<Window x:Class="UtilityFinder.Launcher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="UtilityFinder" Width="780" Height="860" MinWidth="620" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
+        FontFamily="{StaticResource UiFont}" FontSize="14"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Grid Margin="24,20,24,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Margin="0,0,0,16">
+            <Border x:Name="StatusPill" DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="14" Padding="12,5"
+                    Background="{StaticResource Surface2}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="StatusText" Text="Not installed" FontSize="13" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            <StackPanel>
+                <TextBlock FontSize="28" FontWeight="Bold">
+                    <Run Text="Utility"/><Run Text="Finder" Foreground="{StaticResource Accent}"/>
+                </TextBlock>
+                <TextBlock Text="Find and rank CS2 lineups on your own practice server" Foreground="{StaticResource Muted}" FontSize="13"/>
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,12,0">
+                <!-- Play / install -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock x:Name="HeroTitle" Text="Ready to play" FontSize="18" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="HeroText" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,4,0,0"
+                                           Text="Starts the server in the background and opens CS2 already connected."/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="ConnectButton" Content="Connect again" Margin="0,0,10,0" Padding="18,12" Click="Connect_Click"/>
+                                <Button x:Name="StopButton" Content="Stop" Margin="0,0,10,0" Padding="18,12" Click="Stop_Click"/>
+                                <Button x:Name="PlayButton" Style="{StaticResource PrimaryButton}" Content="▶  Play" Click="Play_Click"/>
+                                <Button x:Name="InstallButton" Style="{StaticResource PrimaryButton}" Content="Install" Click="Install_Click"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- The line for friends on the internet -->
+                        <StackPanel x:Name="FriendPanel" Margin="0,16,0,0" Visibility="Collapsed">
+                            <TextBlock x:Name="FriendText" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,0,0,8"/>
+                            <DockPanel>
+                                <Button x:Name="FriendCopyButton" DockPanel.Dock="Right" Content="Copy" Margin="8,0,0,0" Click="FriendCopy_Click"/>
+                                <TextBox x:Name="FriendBox" Style="{StaticResource LogBox}" VerticalContentAlignment="Center"/>
+                            </DockPanel>
+                        </StackPanel>
+
+                        <!-- Progress -->
+                        <StackPanel x:Name="ProgressPanel" Margin="0,16,0,0" Visibility="Collapsed">
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock x:Name="PercentText" DockPanel.Dock="Right" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                                <TextBlock x:Name="StepText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                            <ProgressBar x:Name="Bar" Maximum="1"/>
+                            <TextBlock x:Name="DetailText" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Starting map -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="STARTING MAP" Style="{StaticResource CardTitle}"/>
+                        <WrapPanel x:Name="MapChips"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12.5" Margin="0,2,0,0"
+                                   Text="This is only the map the server starts on. Once you're in, switch maps any time from the in-game menu (hold E → Change map). No restart needed."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Options -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="OPTIONS" Style="{StaticResource CardTitle}"/>
+                        <CheckBox x:Name="UpdateToggle" Style="{StaticResource Toggle}" Click="Options_Changed">
+                            <StackPanel>
+                                <TextBlock Text="Check for CS2 updates when I press Play"/>
+                                <TextBlock Text="Needed after CS2 updates. Adds a few seconds to each start." Foreground="{StaticResource Muted}" FontSize="12.5"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox x:Name="FriendsToggle" Style="{StaticResource Toggle}" Click="Options_Changed">
+                            <StackPanel>
+                                <TextBlock Text="Let friends on my network join"/>
+                                <TextBlock Text="Opens the server port in Windows Firewall (Windows asks first)." Foreground="{StaticResource Muted}" FontSize="12.5"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox x:Name="InternetToggle" Style="{StaticResource Toggle}" Click="Options_Changed">
+                            <StackPanel>
+                                <TextBlock Text="Let friends join over the internet"/>
+                                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12.5"
+                                           Text="They come in through Steam's own network, with a password. Nothing to open on your router."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <StackPanel x:Name="InternetPanel" Margin="56,0,0,16" Visibility="Collapsed">
+                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12.5"
+                                       Text="After the server has started, copy the line for your friends at the top of this window. It is a new one with every start."/>
+                            <WrapPanel Margin="0,8,0,0">
+                                <TextBlock x:Name="PasswordText" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <Button x:Name="NewPasswordButton" Content="New password" Click="NewPassword_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                        <CheckBox x:Name="ConsoleToggle" Style="{StaticResource Toggle}" Margin="0" Click="Options_Changed">
+                            <StackPanel>
+                                <TextBlock Text="Show the server console"/>
+                                <TextBlock Text="For troubleshooting. The server window starts minimized." Foreground="{StaticResource Muted}" FontSize="12.5"/>
+                            </StackPanel>
+                        </CheckBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- Install folder -->
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="INSTALL FOLDER" Style="{StaticResource CardTitle}"/>
+                            <TextBlock x:Name="FolderText" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="SpaceText" Foreground="{StaticResource Muted}" FontSize="12.5" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Button x:Name="ChangeFolderButton" Grid.Column="1" Content="Change…" VerticalAlignment="Center" Click="ChangeFolder_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Tools -->
+                <WrapPanel Margin="0,0,0,12">
+                    <Button x:Name="UpdateButton" Content="Update now" Margin="0,0,8,8" Click="Update_Click"/>
+                    <Button x:Name="GuidesButton" Content="Open guides folder" Margin="0,0,8,8" Click="Guides_Click"/>
+                    <Button x:Name="CopyLogButton" Content="Copy server log" Margin="0,0,8,8" Click="CopyLog_Click"/>
+                    <Button x:Name="DetailsButton" Content="Show details" Margin="0,0,8,8" Click="Details_Click"/>
+                    <Button x:Name="UninstallButton" Style="{StaticResource DangerButton}" Content="Uninstall" Margin="0,0,8,8" Click="Uninstall_Click"/>
+                </WrapPanel>
+
+                <TextBox x:Name="LogBox" Style="{StaticResource LogBox}" Height="200" Visibility="Collapsed"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
